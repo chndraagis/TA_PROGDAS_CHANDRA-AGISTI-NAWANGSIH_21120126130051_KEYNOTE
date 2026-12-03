@@ -3,6 +3,12 @@ import tkinter as tk
 from pathlib import Path
 import pygame
 
+from parent import AplikasiDasar
+from header import Header
+from tampilan import Tampilan
+from piano import Piano
+from footer import Footer
+
 # Warna aplikasi
 BG = "#F4EBDD"
 PANEL = "#FFFDF8"
@@ -19,21 +25,17 @@ ASSET_DIR = Path(__file__).parent / "assets" / "piano"
 NOTES = ["C", "D", "E", "F", "G", "A", "B"]
 
 
-class Keynote:
+class Keynote(AplikasiDasar):
     def __init__(self, root):
-        self.root = root
-        self.root.title("KEYNOTE - Virtual Piano")
-        self.root.geometry("1000x650")
-        self.root.resizable(True, True)
-        self.root.configure(bg=BG)
+        super().__init__(root)
 
-        # Menyimpan data tuts dan suara
+        #dictionary untuk menyimpan suara piano
         self.sounds = {}
         self.active_keys = set()
         self.white_keys = []
         self.audio_ready = False
 
-        # Tombol keyboard untuk memainkan piano
+        #keyboard
         self.keyboard = {
             "z": 0, "x": 1, "c": 2, "v": 3,
             "b": 4, "n": 5, "m": 6,
@@ -46,9 +48,22 @@ class Keynote:
         }
 
         self.mulai_audio()
-        self.buat_header()
-        self.buat_tampilan()
-        self.buat_footer()
+
+        #panggil header
+        self.header = Header(root)
+        self.header.buat_header()
+
+        #panggil bagian tampilan
+        self.tampilan = Tampilan(root, self)
+        self.tampilan.buat_tampilan()
+
+        #piano
+        self.piano = Piano(root, self)
+        self.white_keys = self.piano.white_keys
+
+        #panggil footer
+        self.footer = Footer(root)
+        self.footer.buat_footer()
 
         # Menghubungkan keyboard dengan piano
         self.root.bind_all("<KeyPress>", self.tekan_keyboard)
@@ -63,141 +78,7 @@ class Keynote:
         except pygame.error:
             self.audio_ready = False
 
-    # Membuat header
-    def buat_header(self):
-        header = tk.Frame(self.root, bg=BG)
-        header.pack(fill="x", padx=45, pady=(20, 10))
-
-        kiri = tk.Frame(header, bg=BG)
-        kiri.pack(side="left")
-
-        tk.Label(
-            kiri, text="KEYNOTE",
-            font=("Georgia", 27, "bold"),
-            fg=BROWN, bg=BG
-        ).pack(anchor="w")
-
-        tk.Label(
-            kiri,
-            text="Express Your Melody With the Virtual Piano.",
-            font=("Arial", 9, "bold"),
-            fg=SUBTEXT, bg=BG
-        ).pack(anchor="w")
-
-        tk.Label(
-            header, text="♫",
-            font=("Georgia", 35),
-            fg=MOCHA, bg=BG
-        ).pack(side="right", padx=15)
-
-    # Membuat tampilan utama
-    def buat_tampilan(self):
-        main = tk.Frame(
-            self.root, bg=PANEL,
-            padx=25, pady=20
-        )
-        main.pack(fill="both", expand=True, padx=45, pady=5)
-
-        tk.Label(
-            main,
-            text="Lets play some simple melody!",
-            font=("Georgia", 21, "bold"),
-            fg=BROWN, bg=PANEL
-        ).pack(anchor="w")
-
-        tk.Label(
-            main,
-            text="Choose any notes and start playing your melody.",
-            font=("Arial", 10),
-            fg=SUBTEXT, bg=PANEL
-        ).pack(anchor="w", pady=(4, 12))
-
-        # Status audio
-        status_text = (
-            "● Audio ready"
-            if self.audio_ready
-            else "● Audio unavailable"
-        )
-
-        self.status = tk.Label(
-            main, text=status_text,
-            font=("Arial", 9, "bold"),
-            fg=MOCHA, bg=PANEL
-        )
-        self.status.pack(anchor="w", pady=(0, 8))
-
-        # Tempat menggambar piano
-        self.canvas = tk.Canvas(
-            main, width=850, height=215,
-            bg="#EDE2D2",
-            highlightthickness=0
-        )
-        self.canvas.pack(pady=5)
-
-        self.gambar_piano()
-
-        tk.Label(
-            main,
-            text="TIP  •  Play using your keyboard.\n"
-                 "       •  Z-M: C4-B4, A-J: C5-B5, Q-U: C6-B6",
-            font=("Arial", 9),
-            fg=SUBTEXT, bg=PANEL
-        ).pack(anchor="w", pady=(8, 0))
-
-    # Membuat footer
-    def buat_footer(self):
-        tk.Label(
-            self.root,
-            text="KEYNOTE  •  Created by Chandra using Python",
-            font=("Arial", 9),
-            fg=SUBTEXT, bg=BG
-        ).pack(pady=10)
-
-    # Menggambar 21 tuts putih
-    def gambar_piano(self):
-        lebar = 105
-        tinggi = 55
-        jarak = 8
-        mulai_x = 42
-        mulai_y = 12
-
-        for i in range(21):
-            baris = i // 7
-            kolom = i % 7
-
-            x1 = mulai_x + kolom * (lebar + jarak)
-            y1 = mulai_y + baris * (tinggi + jarak)
-
-            x2 = x1 + lebar
-            y2 = y1 + tinggi
-
-            nama = NOTES[i % 7]
-            oktaf = 4 + baris
-
-            key_id = self.canvas.create_rectangle(
-                x1, y1, x2, y2,
-                fill=WHITE_KEY,
-                outline="#D1BFA9",
-                width=2
-            )
-
-            self.canvas.create_text(
-                (x1 + x2) / 2,
-                (y1 + y2) / 2,
-                text=f"{nama}{oktaf}",
-                fill=BROWN,
-                font=("Georgia", 13, "bold")
-            )
-
-            self.white_keys.append({
-                "note": i,
-                "x1": x1,
-                "x2": x2,
-                "y1": y1,
-                "y2": y2,
-                "id": key_id
-            })
-
+   
     # Memainkan suara piano
     def mainkan_nada(self, nada):
         if not self.audio_ready:
