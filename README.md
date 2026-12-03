@@ -1,2 +1,2 @@
 # TA_PROGDAS_CHANDRA-AGISTI-NAWANGSIH_21120126130051_KEYNOTE
-KEYNOTE - Virtual Piano and Music Composer using Python
+KEYNOTE - Virtual Piano using Python
