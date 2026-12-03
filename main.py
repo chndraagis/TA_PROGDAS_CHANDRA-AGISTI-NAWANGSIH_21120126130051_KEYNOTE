@@ -136,12 +136,9 @@ class Keynote:
 
         self.gambar_piano()
 
-        # Menghubungkan mouse dengan piano
-        self.canvas.bind("<Button-1>", self.klik_piano)
-
         tk.Label(
             main,
-            text="TIP  •  Play using your mouse or keyboard.\n"
+            text="TIP  •  Play using your keyboard.\n"
                  "       •  Z-M: C4-B4, A-J: C5-B5, Q-U: C6-B6",
             font=("Arial", 9),
             fg=SUBTEXT, bg=PANEL
@@ -272,25 +269,6 @@ class Keynote:
 
         nada = self.keyboard[tombol]
         self.ubah_warna(nada, False)
-
-    # Ketika tuts piano diklik menggunakan mouse
-    def klik_piano(self, event):
-        for key in self.white_keys:
-            if (
-                key["x1"] <= event.x <= key["x2"]
-                and key["y1"] <= event.y <= key["y2"]
-            ):
-                nada = key["note"]
-
-                self.mainkan_nada(nada)
-                self.ubah_warna(nada, True)
-
-                # Mengembalikan warna setelah 120 milidetik
-                self.root.after(
-                    120,
-                    lambda: self.ubah_warna(nada, False)
-                )
-                return
 
 
 # Menjalankan aplikasi
