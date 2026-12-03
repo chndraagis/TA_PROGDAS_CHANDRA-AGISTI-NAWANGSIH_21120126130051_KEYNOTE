@@ -58,6 +58,7 @@ class Keynote:
     def mulai_audio(self):
         try:
             pygame.mixer.init()
+            pygame.mixer.set_num_channels(32)
             self.audio_ready = True
         except pygame.error:
             self.audio_ready = False
@@ -188,7 +189,7 @@ class Keynote:
                 (y1 + y2) / 2,
                 text=f"{nama}{oktaf}",
                 fill=BROWN,
-                font=("Arial", 13, "bold")
+                font=("Georgia", 13, "bold")
             )
 
             self.white_keys.append({
