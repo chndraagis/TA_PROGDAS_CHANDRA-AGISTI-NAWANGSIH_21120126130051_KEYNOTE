@@ -98,24 +98,16 @@ class Keynote:
                                 highlightthickness=0)
         self.canvas.pack(pady=5)
         self.gambar_piano()
-        self.canvas.bind("<Button-1>", self.klik_piano)
 
         tk.Label(main,
-                 text="TIP  •  You can also play using your mouse.\n       •  Z-M: C4-B4, A-J: C5-B5, Q-U: C6-B6",
+                 text="TIP  •  Z-M: C4-B4, A-J: C5-B5, Q-U: C6-B6",
                  font=("Arial", 9), fg=SUBTEXT, bg=PANEL).pack(anchor="w", pady=(8, 0))
 
     def buat_footer(self):
         tk.Label(self.root, text="KEYNOTE  •  Created by Chandra using Python",
                  font=("Arial", 9), fg=SUBTEXT, bg=BG).pack(pady=10)
 
-    def kotak_bulat(self, x1, y1, x2, y2, radius, fill, outline):
-        titik = [x1 + radius, y1, x2 - radius, y1, x2, y1,
-                 x2, y1 + radius, x2, y2 - radius, x2, y2,
-                 x2 - radius, y2, x1 + radius, y2, x1, y2,
-                 x1, y2 - radius, x1, y1 + radius, x1, y1]
-        return self.canvas.create_polygon(titik, smooth=True, splinesteps=20,
-                                          fill=fill, outline=outline, width=1)
-
+    #tampila utama piano
     def gambar_piano(self):
         lebar_putih = 38
         tinggi_putih = 190
@@ -123,34 +115,60 @@ class Keynote:
         tinggi_hitam = 115
         mulai_x = (850 - 21 * lebar_putih) / 2
 
-        # Menggambar 21 tuts putih
+    # Menggambar 21 tuts putih
         for i in range(21):
             nada = (i // 7) * 12 + WHITE_NOTES[i % 7]
             x1 = mulai_x + i * lebar_putih
             x2 = x1 + lebar_putih
 
-            self.kotak_bulat(x1 + 2, 8, x2 + 2, tinggi_putih + 2,
-                             7, "#D5C6B5", "#D5C6B5")
-            key_id = self.kotak_bulat(x1, 5, x2, tinggi_putih,
-                                      7, WHITE_KEY, "#D1BFA9")
-            self.canvas.create_text((x1 + x2) / 2, tinggi_putih - 17,
-                                    text=NOTES[nada % 12], fill=SUBTEXT,
-                                    font=("Arial", 8, "bold"))
-            self.white_keys.append({"note": nada, "x1": x1, "x2": x2,
-                                    "y1": 5, "y2": tinggi_putih, "id": key_id})
+            key_id = self.canvas.create_rectangle(
+                x1, 5, x2, tinggi_putih,
+                fill=WHITE_KEY, outline="#D1BFA9"
+            )
 
-        # Menggambar 15 tuts hitam
+            self.canvas.create_text(
+                (x1 + x2) / 2, tinggi_putih - 17,
+                text=NOTES[nada % 12],
+                fill=SUBTEXT,
+                font=("Arial", 8, "bold")
+            )
+
+            self.white_keys.append({
+                "note": nada,
+                "x1": x1,
+                "x2": x2,
+                "y1": 5,
+                "y2": tinggi_putih,
+                "id": key_id
+            })
+
+    # Menggambar 15 tuts hitam
         for oktaf in range(3):
             for nada_hitam in BLACK_NOTES:
                 nada = oktaf * 12 + nada_hitam
-                jumlah_putih = sum(1 for n in range(nada)
-                                   if n % 12 in WHITE_NOTES)
+
+                jumlah_putih = sum(
+                    1 for n in range(nada)
+                    if n % 12 in WHITE_NOTES
+                )
+
                 x1 = mulai_x + jumlah_putih * lebar_putih - lebar_hitam / 2
                 x2 = x1 + lebar_hitam
-                key_id = self.kotak_bulat(x1, 5, x2, tinggi_hitam,
-                                          6, BROWN, BROWN)
-                self.black_keys.append({"note": nada, "x1": x1, "x2": x2,
-                                        "y1": 5, "y2": tinggi_hitam, "id": key_id})
+
+                key_id = self.canvas.create_rectangle(
+                    x1, 5, x2, tinggi_hitam,
+                    fill=BROWN, outline=BROWN
+                )
+
+                self.black_keys.append({
+                    "note": nada,
+                    "x1": x1,
+                    "x2": x2,
+                    "y1": 5,
+                    "y2": tinggi_hitam,
+                    "id": key_id
+                })
+
 
     def mainkan_nada(self, nada):
         if not self.audio_ready:
@@ -202,21 +220,6 @@ class Keynote:
 
         self.active_keys.discard(tombol)
         self.ubah_warna(self.keyboard[tombol], False)
-
-    def klik_piano(self, event):
-        # Periksa tuts hitam lebih dahulu agar tidak tertutup tuts putih
-        for daftar_tuts in (self.black_keys, self.white_keys):
-            for key in daftar_tuts:
-                if (key["x1"] <= event.x <= key["x2"] and
-                        key["y1"] <= event.y <= key["y2"]):
-                    nada = key["note"]
-                    self.mainkan_nada(nada)
-                    warna_tekan = MOCHA if daftar_tuts is self.black_keys else PRESSED
-                    warna_normal = BROWN if daftar_tuts is self.black_keys else WHITE_KEY
-                    self.canvas.itemconfig(key["id"], fill=warna_tekan)
-                    self.root.after(120, lambda item=key["id"], warna=warna_normal:
-                                    self.canvas.itemconfig(item, fill=warna))
-                    return
 
 
 if __name__ == "__main__":
