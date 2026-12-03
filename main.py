@@ -1,8 +1,9 @@
+
 import tkinter as tk
 from pathlib import Path
 import pygame
 
-#variabel warna aplikasi
+# Warna aplikasi
 BG = "#F4EBDD"
 PANEL = "#FFFDF8"
 MOCHA = "#A78365"
@@ -11,14 +12,11 @@ SUBTEXT = "#94785F"
 WHITE_KEY = "#FAF6EE"
 PRESSED = "#D9BFA5"
 
-#akses file suara piano
+# Lokasi folder suara piano
 ASSET_DIR = Path(__file__).parent / "assets" / "piano"
-#nama notes nya, array 0,1,2,3,4,5,6,7,8,9,10
-NOTES = ["C", "C#", "D", "D#", "E", "F",
-         "F#", "G", "G#", "A", "A#", "B"]
-#use array, tanda "#" naik setengah nada untuk tuts hitam
-WHITE_NOTES = [0, 2, 4, 5, 7, 9, 11]
-BLACK_NOTES = [1, 3, 6, 8, 10]
+
+# Nama 7 nada utama
+NOTES = ["C", "D", "E", "F", "G", "A", "B"]
 
 
 class Keynote:
@@ -29,23 +27,22 @@ class Keynote:
         self.root.resizable(True, True)
         self.root.configure(bg=BG)
 
+        # Menyimpan data tuts dan suara
         self.sounds = {}
         self.active_keys = set()
         self.white_keys = []
-        self.black_keys = []
         self.audio_ready = False
 
-        #map keyboard
+        # Tombol keyboard untuk memainkan piano
         self.keyboard = {
-            "z": 0, "1": 1, "x": 2, "2": 3, "c": 4,
-            "v": 5, "3": 6, "b": 7, "4": 8, "n": 9,
-            "5": 10, "m": 11,
-            "a": 12, "6": 13, "s": 14, "7": 15,
-            "d": 16, "f": 17, "8": 18, "g": 19,
-            "9": 20, "h": 21, "0": 22, "j": 23,
-            "q": 24, "-": 25, "w": 26, "=": 27,
-            "e": 28, "r": 29, "[": 30, "t": 31,
-            "]": 32, "y": 33, ";": 34, "u": 35
+            "z": 0, "x": 1, "c": 2, "v": 3,
+            "b": 4, "n": 5, "m": 6,
+
+            "a": 7, "s": 8, "d": 9, "f": 10,
+            "g": 11, "h": 12, "j": 13,
+
+            "q": 14, "w": 15, "e": 16, "r": 17,
+            "t": 18, "y": 19, "u": 20
         }
 
         self.mulai_audio()
@@ -53,175 +50,249 @@ class Keynote:
         self.buat_tampilan()
         self.buat_footer()
 
-        #agar keyboard bisa dipencet untuk mengeluarkan suara piano
+        # Menghubungkan keyboard dengan piano
         self.root.bind_all("<KeyPress>", self.tekan_keyboard)
         self.root.bind_all("<KeyRelease>", self.lepas_keyboard)
 
-    #untuk memulai audio, jika tidak bisa maka akan menampilkan "Audio unavailable"
+    # Memulai audio
     def mulai_audio(self):
         try:
-            pygame.mixer.init(frequency=44100, size=-16, channels=1, buffer=512)
+            pygame.mixer.init()
             self.audio_ready = True
         except pygame.error:
             self.audio_ready = False
 
-    #bagian pembuatan header apk
+    # Membuat header
     def buat_header(self):
         header = tk.Frame(self.root, bg=BG)
         header.pack(fill="x", padx=45, pady=(20, 10))
 
         kiri = tk.Frame(header, bg=BG)
         kiri.pack(side="left")
-        tk.Label(kiri, text="KEYNOTE", font=("Georgia", 27, "bold"),
-                 fg=BROWN, bg=BG).pack(anchor="w")
-        tk.Label(kiri, text="Express Your Melody With the Virtual Piano.",
-                 font=("Arial", 9, "bold"), fg=SUBTEXT, bg=BG).pack(anchor="w")
-        tk.Label(header, text="♫", font=("Georgia", 35),
-                 fg=MOCHA, bg=BG).pack(side="right", padx=15)
 
-    #bagian pembuatan tampilan utama
+        tk.Label(
+            kiri, text="KEYNOTE",
+            font=("Georgia", 27, "bold"),
+            fg=BROWN, bg=BG
+        ).pack(anchor="w")
+
+        tk.Label(
+            kiri,
+            text="Express Your Melody With the Virtual Piano.",
+            font=("Arial", 9, "bold"),
+            fg=SUBTEXT, bg=BG
+        ).pack(anchor="w")
+
+        tk.Label(
+            header, text="♫",
+            font=("Georgia", 35),
+            fg=MOCHA, bg=BG
+        ).pack(side="right", padx=15)
+
+    # Membuat tampilan utama
     def buat_tampilan(self):
-        main = tk.Frame(self.root, bg=PANEL, padx=25, pady=20)
+        main = tk.Frame(
+            self.root, bg=PANEL,
+            padx=25, pady=20
+        )
         main.pack(fill="both", expand=True, padx=45, pady=5)
 
-        tk.Label(main, text="Lets play some simple melody!",
-                 font=("Georgia", 21, "bold"), fg=BROWN, bg=PANEL).pack(anchor="w")
-        tk.Label(main, text="Choose any notes and start playing your melody.",
-                 font=("Arial", 10), fg=SUBTEXT, bg=PANEL).pack(anchor="w", pady=(4, 12))
+        tk.Label(
+            main,
+            text="Lets play some simple melody!",
+            font=("Georgia", 21, "bold"),
+            fg=BROWN, bg=PANEL
+        ).pack(anchor="w")
 
-        status_text = "● Audio ready" if self.audio_ready else "● Audio unavailable"
-        self.status = tk.Label(main, text=status_text, font=("Arial", 9, "bold"),
-                               fg=MOCHA, bg=PANEL)
+        tk.Label(
+            main,
+            text="Choose any notes and start playing your melody.",
+            font=("Arial", 10),
+            fg=SUBTEXT, bg=PANEL
+        ).pack(anchor="w", pady=(4, 12))
+
+        # Status audio
+        status_text = (
+            "● Audio ready"
+            if self.audio_ready
+            else "● Audio unavailable"
+        )
+
+        self.status = tk.Label(
+            main, text=status_text,
+            font=("Arial", 9, "bold"),
+            fg=MOCHA, bg=PANEL
+        )
         self.status.pack(anchor="w", pady=(0, 8))
 
-        self.canvas = tk.Canvas(main, width=850, height=215, bg="#EDE2D2",
-                                highlightthickness=0)
+        # Tempat menggambar piano
+        self.canvas = tk.Canvas(
+            main, width=850, height=215,
+            bg="#EDE2D2",
+            highlightthickness=0
+        )
         self.canvas.pack(pady=5)
+
         self.gambar_piano()
 
-        tk.Label(main,
-                 text="TIP  •  Z-M: C4-B4, A-J: C5-B5, Q-U: C6-B6",
-                 font=("Arial", 9), fg=SUBTEXT, bg=PANEL).pack(anchor="w", pady=(8, 0))
+        # Menghubungkan mouse dengan piano
+        self.canvas.bind("<Button-1>", self.klik_piano)
 
+        tk.Label(
+            main,
+            text="TIP  •  Play using your mouse or keyboard.\n"
+                 "       •  Z-M: C4-B4, A-J: C5-B5, Q-U: C6-B6",
+            font=("Arial", 9),
+            fg=SUBTEXT, bg=PANEL
+        ).pack(anchor="w", pady=(8, 0))
+
+    # Membuat footer
     def buat_footer(self):
-        tk.Label(self.root, text="KEYNOTE  •  Created by Chandra using Python",
-                 font=("Arial", 9), fg=SUBTEXT, bg=BG).pack(pady=10)
-
-    #tampila utama piano
-    def gambar_piano(self):
-        lebar_putih = 38
-        tinggi_putih = 190
-        lebar_hitam = 23
-        tinggi_hitam = 115
-        mulai_x = (850 - 21 * lebar_putih) / 2
+        tk.Label(
+            self.root,
+            text="KEYNOTE  •  Created by Chandra using Python",
+            font=("Arial", 9),
+            fg=SUBTEXT, bg=BG
+        ).pack(pady=10)
 
     # Menggambar 21 tuts putih
+    def gambar_piano(self):
+        lebar = 105
+        tinggi = 55
+        jarak = 8
+        mulai_x = 42
+        mulai_y = 12
+
         for i in range(21):
-            nada = (i // 7) * 12 + WHITE_NOTES[i % 7]
-            x1 = mulai_x + i * lebar_putih
-            x2 = x1 + lebar_putih
+            baris = i // 7
+            kolom = i % 7
+
+            x1 = mulai_x + kolom * (lebar + jarak)
+            y1 = mulai_y + baris * (tinggi + jarak)
+
+            x2 = x1 + lebar
+            y2 = y1 + tinggi
+
+            nama = NOTES[i % 7]
+            oktaf = 4 + baris
 
             key_id = self.canvas.create_rectangle(
-                x1, 5, x2, tinggi_putih,
-                fill=WHITE_KEY, outline="#D1BFA9"
+                x1, y1, x2, y2,
+                fill=WHITE_KEY,
+                outline="#D1BFA9",
+                width=2
             )
 
             self.canvas.create_text(
-                (x1 + x2) / 2, tinggi_putih - 17,
-                text=NOTES[nada % 12],
-                fill=SUBTEXT,
-                font=("Arial", 8, "bold")
+                (x1 + x2) / 2,
+                (y1 + y2) / 2,
+                text=f"{nama}{oktaf}",
+                fill=BROWN,
+                font=("Arial", 13, "bold")
             )
 
             self.white_keys.append({
-                "note": nada,
+                "note": i,
                 "x1": x1,
                 "x2": x2,
-                "y1": 5,
-                "y2": tinggi_putih,
+                "y1": y1,
+                "y2": y2,
                 "id": key_id
             })
 
-    # Menggambar 15 tuts hitam
-        for oktaf in range(3):
-            for nada_hitam in BLACK_NOTES:
-                nada = oktaf * 12 + nada_hitam
-
-                jumlah_putih = sum(
-                    1 for n in range(nada)
-                    if n % 12 in WHITE_NOTES
-                )
-
-                x1 = mulai_x + jumlah_putih * lebar_putih - lebar_hitam / 2
-                x2 = x1 + lebar_hitam
-
-                key_id = self.canvas.create_rectangle(
-                    x1, 5, x2, tinggi_hitam,
-                    fill=BROWN, outline=BROWN
-                )
-
-                self.black_keys.append({
-                    "note": nada,
-                    "x1": x1,
-                    "x2": x2,
-                    "y1": 5,
-                    "y2": tinggi_hitam,
-                    "id": key_id
-                })
-
-
+    # Memainkan suara piano
     def mainkan_nada(self, nada):
         if not self.audio_ready:
             self.status.config(text="Audio unavailable")
             return
 
-        nama = NOTES[nada % 12]
-        oktaf = 4 + nada // 12
-        nama_file = f"INSPiano_Vel03_{nama.replace('#', 's')}{oktaf}_01.ogg"
+        nama = NOTES[nada % 7]
+        oktaf = 4 + nada // 7
+
+        nama_file = f"INSPiano_Vel03_{nama}{oktaf}_01.ogg"
         lokasi_file = ASSET_DIR / nama_file
 
         if not lokasi_file.exists():
-            self.status.config(text=f"Sound file not found: {nama_file}")
+            self.status.config(
+                text=f"Sound file not found: {nama_file}"
+            )
             return
 
         try:
             if nada not in self.sounds:
-                self.sounds[nada] = pygame.mixer.Sound(str(lokasi_file))
+                self.sounds[nada] = pygame.mixer.Sound(
+                    str(lokasi_file)
+                )
+
             self.sounds[nada].play()
-            self.status.config(text=f"♫ Notes you Play: {nama}{oktaf}")
+            self.status.config(
+                text=f"♫ Notes you Play: {nama}{oktaf}"
+            )
+
         except pygame.error:
             self.status.config(text="Cannot play audio")
 
+    # Mengubah warna tuts
     def ubah_warna(self, nada, ditekan):
-        for key in self.white_keys + self.black_keys:
+        for key in self.white_keys:
             if key["note"] == nada:
-                if key in self.white_keys:
-                    warna = PRESSED if ditekan else WHITE_KEY
-                else:
-                    warna = MOCHA if ditekan else BROWN
-                self.canvas.itemconfig(key["id"], fill=warna)
+                warna = PRESSED if ditekan else WHITE_KEY
+
+                self.canvas.itemconfig(
+                    key["id"], fill=warna
+                )
                 break
 
+    # Ketika tombol keyboard ditekan
     def tekan_keyboard(self, event):
-        # event.char digunakan agar tombol seperti [, ], dan ; terbaca benar
         tombol = event.char.lower() if event.char else ""
-        if tombol not in self.keyboard or tombol in self.active_keys:
+
+        if tombol not in self.keyboard:
+            return
+
+        if tombol in self.active_keys:
             return
 
         self.active_keys.add(tombol)
+
         nada = self.keyboard[tombol]
+
         self.mainkan_nada(nada)
         self.ubah_warna(nada, True)
 
+    # Ketika tombol keyboard dilepas
     def lepas_keyboard(self, event):
         tombol = event.char.lower() if event.char else ""
+
         if tombol not in self.keyboard:
             return
 
         self.active_keys.discard(tombol)
-        self.ubah_warna(self.keyboard[tombol], False)
+
+        nada = self.keyboard[tombol]
+        self.ubah_warna(nada, False)
+
+    # Ketika tuts piano diklik menggunakan mouse
+    def klik_piano(self, event):
+        for key in self.white_keys:
+            if (
+                key["x1"] <= event.x <= key["x2"]
+                and key["y1"] <= event.y <= key["y2"]
+            ):
+                nada = key["note"]
+
+                self.mainkan_nada(nada)
+                self.ubah_warna(nada, True)
+
+                # Mengembalikan warna setelah 120 milidetik
+                self.root.after(
+                    120,
+                    lambda: self.ubah_warna(nada, False)
+                )
+                return
 
 
+# Menjalankan aplikasi
 if __name__ == "__main__":
     root = tk.Tk()
     app = Keynote(root)
