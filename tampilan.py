@@ -74,8 +74,6 @@ class Tampilan:
             highlightthickness=0
         )
         self.aplikasi.canvas.pack(pady=5)
-        self.aplikasi.piano = Piano(self.root, self.aplikasi)
-        self.aplikasi.white_keys = self.aplikasi.piano.white_keys
 
         tk.Label(
             main,
