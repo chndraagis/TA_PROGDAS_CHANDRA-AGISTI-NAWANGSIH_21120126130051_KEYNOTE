@@ -1,6 +1,4 @@
-
 import tkinter as tk
-from piano import Piano
 
 # Warna aplikasi
 BG = "#F4EBDD"
@@ -19,9 +17,6 @@ class Tampilan:
     def __init__(self, root, aplikasi):
         self.root = root
         self.aplikasi = aplikasi
-
-        # Menyimpan data tuts piano
-        self.white_keys = []
 
     # Membuat tampilan utama
     def buat_tampilan(self):
